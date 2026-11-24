@@ -13,6 +13,7 @@ const SUPER_EMAIL='mrkanha8868@gmail.com'; // hardcoded superadmin: needs a Disc
 const isSuper=u=>!!u&&u.email_verified===true&&String(u.email||'').toLowerCase()===SUPER_EMAIL;
 const isAdmin=u=>isSuper(u)||ADMINS.includes(u?.discord_id);
 const app=express();app.set('trust proxy',1);
+app.get('/health',(q,r)=>r.set('Cache-Control','no-store').type('json').send('{"uptime":'+Math.floor(process.uptime())+'}')); // before all middleware: tiny and fast
 app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'","'unsafe-inline'"],styleSrc:["'self'","'unsafe-inline'","https://fonts.googleapis.com"],fontSrc:["https://fonts.gstatic.com"],imgSrc:["'self'","https:","data:"],connectSrc:["'self'"]}}}));
 app.use(rateLimit({windowMs:60000,limit:120}));
 app.use(cookieParser());
@@ -29,13 +30,15 @@ const needUser=A(async(req,res,next)=>{const u=await sessionUser(req);if(!u)retu
   req.user=u;next()});
 const needAdmin=(req,res,next)=>needUser(req,res,()=>isAdmin(req.user)?next():res.status(403).json({error:'forbidden'}));
 
-app.get('/auth/discord',(req,res)=>{
+app.get('/auth/discord',A(async(req,res)=>{
+  const cu=await sessionUser(req); // already logged in: skip Discord (add ?force=1 to switch account)
+  if(cu&&!cu.banned&&!req.query.force)return res.redirect('/#panel');
   const state=rand(24),ver=rand(32);
   res.cookie('mk_o',JSON.stringify({state,ver}),{...cookieOpts,maxAge:600000});
   const p=new URLSearchParams({client_id:process.env.DISCORD_CLIENT_ID,redirect_uri:BASE+'/auth/callback',response_type:'code',scope:'identify email',state,
     code_challenge:crypto.createHash('sha256').update(ver).digest('base64url'),code_challenge_method:'S256'});
   res.redirect('https://discord.com/oauth2/authorize?'+p);
-});
+}));
 app.get('/auth/callback',A(async(req,res)=>{
   let o;try{o=JSON.parse(req.cookies.mk_o)}catch{return res.status(400).send('Invalid login state')}
   res.clearCookie('mk_o');
