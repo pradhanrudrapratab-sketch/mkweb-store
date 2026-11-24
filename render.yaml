@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: mk-main
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/public/settings
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: ENC_KEY
+        generateValue: true
+      - key: DISCORD_CLIENT_ID
+        sync: false
+      - key: DISCORD_CLIENT_SECRET
+        sync: false
+      - key: DB_DIR
+        value: /tmp/mk-db
