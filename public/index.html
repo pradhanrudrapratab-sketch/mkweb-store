@@ -9,9 +9,14 @@
 *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:96px}
 body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.6;overflow-x:hidden;background-image:radial-gradient(900px 520px at 85% -8%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 70%)}
 a{color:inherit}h1,h2{font-family:var(--head);font-weight:400;line-height:1.08}button,a{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.nav{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:20;width:min(1100px,calc(100% - 24px));display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:99px;
-background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(16px) saturate(150%);border:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
-.nav .brand{font:1rem var(--head);text-decoration:none;margin-right:auto;padding-left:8px;white-space:nowrap}
+.nav{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:20;width:min(1100px,calc(100% - 24px));display:flex;align-items:center;gap:8px;padding:8px 10px 8px 16px;border-radius:99px;
+background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(16px) saturate(150%);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
+box-shadow:0 0 28px color-mix(in srgb,var(--accent) 45%,transparent),0 0 80px color-mix(in srgb,var(--accent2) 30%,transparent),inset 0 0 18px color-mix(in srgb,var(--accent) 12%,transparent)}
+.nav::before{content:"";position:absolute;inset:-6px 8%;z-index:-1;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));filter:blur(34px);opacity:.5;pointer-events:none}
+.nl{display:flex;align-items:center;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.nl::-webkit-scrollbar{display:none}.nr{display:flex;align-items:center;gap:8px;flex:none}
+.login{font:700 1rem var(--ui);padding:11px 26px;min-height:46px;border-radius:99px;border:0;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap;background:linear-gradient(120deg,var(--accent),var(--accent2));color:var(--on-accent);box-shadow:0 0 22px color-mix(in srgb,var(--accent) 55%,transparent)}.login:hover{filter:brightness(1.12)}
+.ib.big{width:46px;height:46px;border:0;background:linear-gradient(120deg,var(--accent),var(--accent2));color:var(--on-accent);font-size:1.05rem}
+.nav .brand{font:1rem var(--head);text-decoration:none;margin-right:6px;flex:none;white-space:nowrap}
 .nav a.l{text-decoration:none;color:var(--muted);font:500 .92rem var(--ui);padding:7px 12px;border-radius:99px}.nav a.l:hover,.nav a.l.on{color:var(--text);background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .ib{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);display:grid;place-items:center;font:600 .9rem var(--ui)}
 .ib i{width:18px;height:18px;border-radius:50%;background:conic-gradient(var(--accent),var(--accent2),var(--accent))}
@@ -41,20 +46,20 @@ footer{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;paddin
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 20px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:60}.toast.show{opacity:1}
 dialog{margin:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:420px;width:calc(100% - 24px)}dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog code{display:block;margin:12px 0;padding:12px;background:var(--bg);border:1px solid var(--line);word-break:break-all;font:600 .95rem var(--ui)}
-@media(max-width:760px){.nav a.l{padding:7px 8px;font-size:.82rem}.nav .brand{display:none}.nav{justify-content:space-between;gap:2px}}
+@media(max-width:760px){.nav .brand{display:none}.nav{padding:7px 8px 7px 12px;gap:6px}.nav a.l{padding:7px 9px;font-size:.84rem}.login{padding:10px 18px;min-height:44px;font-size:.95rem}.login .x{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
 <nav class="nav" aria-label="Main"><a class="brand" href="#home">{{TITLE}}</a>
-<a class="l" href="#home">Home</a><a class="l" href="#servers">Servers</a><a class="l" href="#contact">Contact</a><a class="l" href="https://mrkanha.likesyou.org" rel="noopener">Dev</a><a class="l" href="#panel">Panel</a>
+<div class="nl"><a class="l" href="#home">Home</a><a class="l" href="#servers">Servers</a><a class="l" href="#contact">Contact</a><a class="l" href="https://mrkanha.likesyou.org" rel="noopener">Dev</a><a class="l" href="#panel">Panel</a></div><div class="nr">
 <span class="rel"><button class="ib" id="themeBtn" aria-label="Theme colour" aria-expanded="false"><i></i></button>
 <div class="pop" id="themePop" role="dialog" aria-label="Theme colour"><h3>Theme colour</h3><div class="sw" id="sw"></div>
 <div class="row"><label for="cp">Custom</label><input type="color" id="cp"></div><div class="row" style="margin-top:8px"><span>Current</span><b id="cur" style="color:var(--text)"></b></div>
 <button class="lnk" id="reset">Reset to default</button></div></span>
-<span class="rel" id="auth"><a class="btn ghost" id="loginBtn" href="/auth/discord" style="padding:8px 16px;min-height:38px;font-size:.88rem">Login / Register</a></span></nav>
+<span class="rel" id="auth"><a class="login" id="loginBtn" href="/auth/discord">Login<span class="x">&nbsp;/ Register</span></a></span></div></nav>
 <main>
 <section class="hero" id="home"><h1>Make Your Server an Earning Platform.</h1>
 <p class="lead">Create your own digital webstore with a built-in payment gateway. Sell ranks, keys, items and packages directly to your community.</p>
-<div class="cta"><a class="btn" href="/auth/discord">Create Your Webstore</a><a class="btn ghost" id="discordBtn" href="#contact" target="_blank" rel="noopener">Discord Community &amp; Support</a></div></section>
+<div class="cta"><a class="btn" id="createBtn" href="/auth/discord">Create Your Webstore</a><a class="btn ghost" id="discordBtn" href="#contact" target="_blank" rel="noopener">Discord Community &amp; Support</a></div></section>
 <section id="servers"><h2>Connected servers</h2><p class="sub" id="count" aria-live="polite"></p><div class="grid" id="list"></div></section>
 <section id="panel"><h2>Create your Individual Panel</h2><p class="sub">Your store runs on its own panel. Payments are verified by our gateway.</p>
 <ol class="steps"><li>Log in with Discord so we can verify your email.</li><li>Generate a one-time setup code and open your panel's setup page.</li><li>Paste the code, set your password, and add your payment details.</li></ol>
@@ -116,11 +121,13 @@ fetch('/api/servers').then(r=>r.json()).then(d=>{$('count').textContent='We are 
  if(!d.count){const e=document.createElement('div');e.className='empty';e.textContent='No servers are connected yet. Be the first to create a webstore.';$('list').append(e)}else d.servers.forEach(s=>$('list').append(card(s)))})
  .catch(()=>{$('count').textContent='Server list is unavailable right now.'});
 /* ---- auth area ---- */
-fetch('/api/me').then(r=>r.json()).then(u=>{if(!u)return;const a=$('auth');a.textContent='';const b=document.createElement('button');b.className='ib';b.textContent=u.username.slice(0,1).toUpperCase();b.setAttribute('aria-label','Profile');
+let logged=false;
+fetch('/api/me').then(r=>r.json()).then(u=>{if(!u)return;logged=true;const a=$('auth');a.textContent='';const b=document.createElement('button');b.className='ib big';b.textContent=u.username.slice(0,1).toUpperCase();b.setAttribute('aria-label','Profile');
  const pop=document.createElement('div');pop.className='pop';const n=document.createElement('h3');n.textContent=u.username;const lo=document.createElement('button');lo.className='btn ghost';lo.textContent='Log out';
  lo.onclick=async()=>{await fetch('/api/logout',{method:'POST',headers:H});location.reload()};pop.append(n,lo);b.onclick=e=>{e.stopPropagation();pop.classList.toggle('open')};a.append(b,pop)}).catch(()=>{});
-$('codeBtn').onclick=async()=>{const r=await fetch('/api/me/onboarding-code',{method:'POST',headers:H});
+async function getCode(){const r=await fetch('/api/me/onboarding-code',{method:'POST',headers:H});
  if(r.status===401){location.href='/auth/discord';return}
  const d=await r.json().catch(()=>({}));$('dTitle').textContent=r.ok?'Your setup code':'Could not create a code';$('dCode').textContent=r.ok?d.code:(d.error||'Try again later');
- $('dNote').textContent=r.ok?'Use it once within 10 minutes. It cannot be shown again.':'';$('dlg').showModal()};
+ $('dNote').textContent=r.ok?'Use it once within 10 minutes. It cannot be shown again.':'';$('dlg').showModal()}
+$('codeBtn').onclick=getCode;$('createBtn').onclick=e=>{if(logged){e.preventDefault();getCode()}};
 </script></body></html>
