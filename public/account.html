@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="{{FAVICON}}">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Manrope:wght@400;500;700&family=Russo+One&display=swap" rel="stylesheet">
+<style>:root{--accent:{{ACCENT}};--accent2:{{ACCENT}};--bg:#0a0a0c;--panel:#131316;--line:#26262c;--text:#f4f4f6;--muted:#9a9aa5;--on-accent:#0a0a0c;--head:"Russo One","Chakra Petch",system-ui,sans-serif;--ui:"Chakra Petch",system-ui,sans-serif;--body:"Manrope",system-ui,sans-serif;color-scheme:dark}</style>
+<link rel="stylesheet" href="/static/sub.css">
+<title>My subscription · {{TITLE}}</title></head><body>
+<header class="top"><a class="brand" href="/">{{TITLE}}</a><a class="l" href="/#servers">Servers</a><a class="l" href="/#plans">Plans</a></header>
+<main><div><h1>My subscription</h1><p class="lead">Your plan, what is queued next, and every payment.</p></div>
+<div id="alerts"></div><section class="box" id="cur" aria-live="polite">Loading…</section>
+<section class="box" id="queueBox" hidden><h2>Queued plans</h2><p class="note" style="margin-bottom:12px">Only one plan is active at a time. Queued plans start automatically, in this order, when the current plan ends.</p><div id="queue"></div></section>
+<section class="box"><h2>Payment history</h2><div class="tbl" id="pays"></div></section>
+<section class="box"><h2>Subscription history</h2><div class="tbl" id="hist"></div></section></main>
+<div class="toast" id="toast" role="status"></div>
+<script src="/static/sub-common.js"></script><script src="/static/account.js"></script></body></html>

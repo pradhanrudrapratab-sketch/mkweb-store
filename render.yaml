@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: mk-main
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: ENC_KEY # generated once by Render; COPY IT to a safe place - it is required to restore backups
+        generateValue: true
+      - key: DISCORD_CLIENT_ID
+        sync: false
+      - key: DISCORD_CLIENT_SECRET
+        sync: false
+      - key: DB_DIR
+        value: /tmp/mk-db

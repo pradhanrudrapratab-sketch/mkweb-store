@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Admin · MrKrishna Webstore</title>
+<link rel="stylesheet" href="/static/admin-sub.css"><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Manrope:wght@400;500;700&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#ff3b3b;--accent2:#ff7a45;--bg:#0a0a0c;--panel:#131316;--line:#26262c;--text:#f4f4f6;--muted:#9a9aa5;--ok:#3ddc84;--warn:#ffb84d;--bad:#ff5555;--head:"Russo One",system-ui,sans-serif;--ui:"Chakra Petch",system-ui,sans-serif;--body:"Manrope",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.5;min-height:100vh}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button,input,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:10px 16px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header h1{font:1.05rem var(--head);margin-right:auto}.tabs{display:flex;gap:4px;padding:10px 16px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;padding:8px 16px;border-radius:99px;color:var(--muted);font:600 .9rem var(--ui);white-space:nowrap}.tabs button[aria-selected=true]{color:var(--text);background:color-mix(in srgb,var(--accent) 18%,transparent)}
+main{max-width:1100px;margin:auto;padding:18px 16px 60px}.hide{display:none!important}
+.btn{border:0;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#0a0a0c;font:700 .88rem var(--ui);padding:10px 18px;border-radius:6px;min-height:40px}.btn:hover{filter:brightness(1.1)}
+.btn.g{background:none;color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}.btn.g:hover{box-shadow:inset 0 0 0 1px var(--accent)}.btn.r{background:var(--bad);color:#fff}.btn.w{background:var(--warn)}.btn.ok{background:var(--ok)}.btn:disabled{opacity:.5}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}.bar input{flex:1;min-width:200px}
+input[type=text],input[type=url],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px}textarea{min-height:240px;resize:vertical}
+.stats{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font:500 .85rem var(--ui);margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.top h2{font:700 1.1rem var(--ui);margin-right:auto;word-break:break-word}
+.badge{font:700 .75rem var(--ui);padding:3px 10px;border-radius:99px;border:1px solid currentColor}.ACTIVE,.ok-t{color:var(--ok)}.SUSPENDED,.warn-t{color:var(--warn)}.REVOKED,.BANNED,.bad-t{color:var(--bad)}.NONE,.mut-t{color:var(--muted)}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 18px;margin-bottom:14px}dt{font:600 .72rem var(--ui);color:var(--muted);margin-bottom:2px}dd{font-size:.92rem;word-break:break-word}dd a{color:var(--accent)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.motd{font:.8rem ui-monospace,monospace;color:var(--muted)}
+.form{display:grid;gap:18px;max-width:760px}.f label{display:block;font:600 .85rem var(--ui);margin-bottom:6px}.f small{display:block;color:var(--muted);margin-top:4px}
+.f .c{display:flex;gap:12px;align-items:center}.f input[type=color]{width:56px;height:42px;border:1px solid var(--line);background:none;border-radius:6px;padding:2px}
+.pv{max-width:300px;max-height:160px;border:1px solid var(--line);border-radius:8px;margin-top:8px;display:block}.pv.fav{width:32px;height:32px}
+.log{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.86rem}.log time{color:var(--muted)}.log code{color:var(--muted);word-break:break-all;font-size:.78rem;grid-column:2}
+.empty{padding:32px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+dialog{margin:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:22px;width:min(440px,calc(100% - 24px))}dialog::backdrop{background:rgba(0,0,0,.65)}dialog h3{font:700 1.1rem var(--ui);margin-bottom:6px}dialog p{color:var(--muted);font-size:.9rem;margin-bottom:12px}dialog textarea{min-height:80px;margin-bottom:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 20px;font-weight:700;border-radius:6px;opacity:0;pointer-events:none;transition:.25s;z-index:60}.toast.show{opacity:1}.toast.err{background:var(--bad);color:#fff}
+@media(max-width:560px){.log{grid-template-columns:1fr}.log code{grid-column:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>Admin</h1><a class="btn g" href="/" style="text-decoration:none;display:inline-flex;align-items:center">View site</a><button class="btn g" id="out">Log out</button></header>
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="owners">Owners &amp; panels</button><button role="tab" aria-selected="false" data-t="sdash">Subscriptions</button><button role="tab" aria-selected="false" data-t="splans">Plans</button><button role="tab" aria-selected="false" data-t="ssubs">Subscribers</button><button role="tab" aria-selected="false" data-t="spays">Payments</button><button role="tab" aria-selected="false" data-t="sdb">Database</button><button role="tab" aria-selected="false" data-t="site">Site settings</button><button role="tab" aria-selected="false" data-t="terms">Terms &amp; Conditions</button><button role="tab" aria-selected="false" data-t="audit">Audit logs</button></div>
+<main>
+<div id="owners"><div class="bar"><input type="text" id="search" placeholder="Search owner, email, Discord ID, server or panel" aria-label="Search"><button class="btn g" id="refresh">Refresh</button></div><div class="stats" id="stats"></div><div id="list"></div></div>
+<div id="sdash" class="hide"></div><div id="splans" class="hide"></div><div id="ssubs" class="hide"></div><div id="spays" class="hide"></div><div id="sdb" class="hide"></div>
+<div id="site" class="hide"><form class="form" id="siteForm">
+<div class="f"><label for="site_title">Website title</label><input type="text" id="site_title" maxlength="70"><small>Used for the browser tab and social previews.</small></div>
+<div class="f"><label for="site_description">Website description</label><textarea id="site_description" style="min-height:90px" maxlength="300"></textarea><small>Shown in search results and link previews.</small></div>
+<div class="f"><label for="discord_invite">Discord invite link</label><input type="url" id="discord_invite" placeholder="https://discord.gg/…"><small>Used by the hero button and Contact section. Leave empty to hide them.</small></div>
+<div class="f"><label for="source_url">Source-code link</label><input type="url" id="source_url" placeholder="https://…"><small>Shown in the Panel section. Leave empty to hide it.</small></div>
+<div class="f"><label for="favicon_url">Favicon image URL</label><input type="url" id="favicon_url" placeholder="https://…/favicon.png"><small>Public HTTPS URL. Square PNG, 64×64 or larger.</small><img class="pv fav hide" id="pvFav" alt="Favicon preview"></div>
+<div class="f"><label for="og_image_url">Social preview image URL</label><input type="url" id="og_image_url" placeholder="https://…/banner.png"><small>Public HTTPS URL, 1200×630 PNG or JPG. Used by WhatsApp, Discord, X and others.</small><img class="pv hide" id="pvOg" alt="Social preview"></div>
+<div class="f"><label for="default_accent">Default theme color</label><div class="c"><input type="color" id="default_accent"><code id="accentHex"></code></div><small>Visitors see this until they choose their own colour.</small></div>
+<div><button class="btn" type="submit">Save settings</button></div></form></div>
+<div id="terms" class="hide"><form class="form" id="termsForm"><div class="f"><label for="terms_text">Terms and Conditions</label><textarea id="terms_text" style="min-height:420px"></textarea><small>Plain text. Line breaks are kept. Shown at /terms. Have the wording reviewed before publishing.</small></div>
+<div class="acts"><button class="btn" type="submit">Save terms</button><a class="btn g" href="/terms" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open public page</a></div></form></div>
+<div id="audit" class="hide"><div class="bar"><button class="btn g" id="refreshAudit">Refresh</button></div><div id="logs"></div></div>
+</main>
+<dialog id="dlg"><form method="dialog" id="dForm"><h3 id="dT"></h3><p id="dP"></p><label for="dR" style="font:600 .8rem var(--ui)">Reason (saved in the audit log)</label><textarea id="dR" maxlength="300"></textarea>
+<div class="acts"><button class="btn g" value="cancel" formnovalidate>Cancel</button><button class="btn" id="dOk" value="ok">Confirm</button></div></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const toast=(m,e)=>{const t=$('toast');t.textContent=m;t.className='toast show'+(e?' err':'');clearTimeout(toast.i);toast.i=setTimeout(()=>t.classList.remove('show'),2200)};
+async function api(path,method='GET',body){const r=await fetch(path,{method,headers:{'X-Requested-With':'mk','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ if(r.status===401||r.status===403){location.href='/admin';throw new Error('auth')}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'request_failed');return d}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const ago=d=>{if(!d)return 'never';const s=(Date.now()-new Date(d))/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';return Math.floor(s/86400)+' d ago'};
+/* tabs */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
+ ['owners','sdash','splans','ssubs','spays','sdb','site','terms','audit'].forEach(t=>$(t).classList.toggle('hide',t!==b.dataset.t));if(window.onTab)window.onTab(b.dataset.t);if(b.dataset.t==='audit')loadAudit();if(b.dataset.t==='site'||b.dataset.t==='terms')loadSettings()});
+$('out').onclick=async()=>{await api('/api/logout','POST');location.href='/'};
+/* owners & panels */
+let rows=[];
+const NAMES={ACTIVE:'Active',SUSPENDED:'Suspended',REVOKED:'Revoked',BANNED:'Banned',NONE:'No panel yet'};
+const ACTIONS={
+ revoke:{label:'Revoke',cls:'g',title:'Revoke authorization?',text:'Ends the current Main Panel authorization. All data is kept. The owner can authorize again with a new setup code.'},
+ suspend:{label:'Suspend',cls:'w',title:'Suspend this panel?',text:'Temporarily blocks payments and API access and hides it from the public directory. The owner cannot re-authorize until you restore it.'},
+ ban:{label:'Ban',cls:'r',title:'Ban this owner permanently?',text:'Permanently blocks the owner and panel, including re-authorization, until you restore them.'},
+ restore:{label:'Restore',cls:'ok',title:'Restore this panel?',text:'Returns the panel to Active and lifts a ban if one is set.'}};
+function allowed(st){return st==='ACTIVE'?['suspend','revoke','ban']:st==='SUSPENDED'?['restore','revoke','ban']:st==='REVOKED'?['restore','ban']:st==='BANNED'?['restore']:[]}
+function conn(r){if(!r.panel_id)return['No panel yet','mut-t'];if(r.status!=='ACTIVE')return['Disabled ('+NAMES[r.status].toLowerCase()+')','bad-t'];
+ if(!r.last_seen)return['Never connected','mut-t'];const m=(Date.now()-new Date(r.last_seen))/60000;return m<5?['Connected · '+ago(r.last_seen),'ok-t']:['No contact · last seen '+ago(r.last_seen),'warn-t']}
+function srv(r){if(!r.host)return['No server linked','mut-t'];if(r.status!=='ACTIVE')return['Hidden from directory','mut-t'];if(!r.last_ok)return['Waiting for first check','mut-t'];
+ if(r.fail_count>=3)return['Unreachable · hidden from directory','bad-t'];if(r.fail_count>0)return['Reconnecting','warn-t'];return['Online','ok-t']}
+const GM={AUTH_FAILED:['Gmail authentication failed','bad-t'],AWAITING:['Gmail connected — awaiting FamPay email','warn-t'],CONNECTED:['FamPay connected','ok-t'],UNKNOWN:['Not checked yet','mut-t']};
+function field(l,v,cls,link){const w=el('div');w.append(el('dt','',l));const d=el('dd',cls||'');if(link&&/^https:\/\//.test(v||'')){const a=el('a','',v);a.href=v;a.target='_blank';a.rel='noopener noreferrer';d.append(a)}else d.textContent=v||'—';w.append(d);return w}
+function render(){
+ const f=$('search').value.trim().toLowerCase(),L=$('list');L.textContent='';
+ const list=rows.filter(r=>!f||[r.username,r.email,r.discord_id,r.owner_email,r.name,r.host,r.website_url,r.panel_id].some(x=>String(x||'').toLowerCase().includes(f)));
+ const c=k=>rows.filter(r=>(r.status||'NONE')===k).length;
+ $('stats').textContent=rows.length+' owners · '+c('ACTIVE')+' active · '+c('SUSPENDED')+' suspended · '+c('REVOKED')+' revoked · '+c('BANNED')+' banned';
+ if(!list.length){L.append(el('div','empty',rows.length?'No owners match your search.':'No owners have registered yet.'));return}
+ list.forEach(r=>{const st=r.status||'NONE',c=el('article','card'),top=el('div','top');
+  top.append(el('h2','',r.name||(r.panel_id?'Unnamed panel':'No panel yet')));const b=el('span','badge '+st,NAMES[st]);top.append(b);
+  if(r.banned&&st!=='BANNED')top.append(el('span','badge BANNED','Owner banned'));
+  const dl=el('dl'),[ct,cc]=conn(r),[sv,sc]=srv(r),gm=GM[r.gmail_state]||(r.panel_id?['Payments not configured','mut-t']:['—','']);
+  dl.append(field('Owner',r.username),field('Owner email',r.owner_email||r.email),field('Discord ID',r.discord_id),field('Panel ID',r.panel_id),
+   field('Website',r.website_url||r.server_site,'',true),field('Server IP',r.host?(r.port===25565?r.host:r.host+':'+r.port):''),
+   field('Players',r.last_ok&&r.host?(r.players_online??0)+' / '+(r.players_max??0)+' online':''),field('Panel connection',ct,cc),field('Server status',sv,sc),field('Payment mailbox',gm[0],gm[1]),
+   field('Discord invite',r.discord_invite,'',true),field('Registered',new Date(r.joined).toLocaleString()));
+  c.append(top,dl);if(r.motd&&r.fail_count<3&&r.last_ok){c.append(el('p','motd',r.motd.replace(/§./g,'')))}
+  const a=el('div','acts');allowed(st).forEach(k=>{const x=el('button','btn '+ACTIONS[k].cls,ACTIONS[k].label);x.onclick=()=>act(r,k);a.append(x)});
+  if(!a.children.length)a.append(el('span','motd','Actions appear after the owner creates a panel.'));c.append(a);L.append(c)})}
+function act(r,k){const A=ACTIONS[k];$('dT').textContent=A.title;$('dP').textContent=(r.name||r.username)+' — '+A.text;$('dR').value='';$('dOk').className='btn '+(k==='ban'?'r':'');
+ const d=$('dlg');d.onclose=async()=>{if(d.returnValue!=='ok')return;try{await api('/api/admin/panels/'+r.panel_id+'/'+k,'POST',{reason:$('dR').value});toast(A.label+' done');load()}catch(e){toast('Action failed: '+e.message,1)}};d.showModal()}
+async function load(){try{rows=await api('/api/admin/panels');render()}catch(e){if(e.message!=='auth')toast('Could not load panels',1)}}
+$('search').oninput=render;$('refresh').onclick=load;
+/* settings */
+const KEYS=['site_title','site_description','discord_invite','source_url','favicon_url','og_image_url','default_accent'];
+function pv(){[['favicon_url','pvFav'],['og_image_url','pvOg']].forEach(([k,i])=>{const u=$(k).value,im=$(i);if(/^https:\/\//.test(u)){im.src=u;im.classList.remove('hide')}else im.classList.add('hide')});$('accentHex').textContent=$('default_accent').value}
+async function loadSettings(){try{const s=await api('/api/admin/settings');KEYS.forEach(k=>$(k).value=s[k]||(k==='default_accent'?'#ff3b3b':''));$('terms_text').value=s.terms||'';pv()}catch(e){if(e.message!=='auth')toast('Could not load settings',1)}}
+['favicon_url','og_image_url','default_accent'].forEach(k=>$(k).addEventListener('input',pv));
+async function save(body,msg){try{await api('/api/admin/settings','PUT',body);toast(msg)}catch(e){toast('Not saved: '+e.message.replace(/_/g,' '),1)}}
+$('siteForm').onsubmit=e=>{e.preventDefault();const b={};KEYS.forEach(k=>b[k]=$(k).value.trim());save(b,'Settings saved')};
+$('termsForm').onsubmit=e=>{e.preventDefault();save({terms:$('terms_text').value},'Terms saved')};
+/* audit */
+async function loadAudit(){const L=$('logs');try{const d=await api('/api/admin/audit');L.textContent='';if(!d.length){L.append(el('div','empty','No audit events yet.'));return}
+ d.forEach(x=>{const w=el('div','log');w.append(el('time','',new Date(x.at).toLocaleString()));const t=el('div','');t.append(el('b','',x.action.replace(/_/g,' ')),el('span','mut-t',' · '+x.actor+(x.panel_id?' · panel '+x.panel_id.slice(0,8):'')));w.append(t);
+  if(x.detail&&Object.keys(x.detail).length)w.append(el('code','',JSON.stringify(x.detail)));L.append(w)})}catch(e){if(e.message!=='auth')toast('Could not load audit log',1)}}
+$('refreshAudit').onclick=loadAudit;load();
+</script><script src="/static/admin-sub.js"></script></body></html>

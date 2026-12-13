@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="{{FAVICON}}">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Manrope:wght@400;500;700&family=Russo+One&display=swap" rel="stylesheet">
+<style>:root{--accent:{{ACCENT}};--accent2:{{ACCENT}};--bg:#0a0a0c;--panel:#131316;--line:#26262c;--text:#f4f4f6;--muted:#9a9aa5;--on-accent:#0a0a0c;--head:"Russo One","Chakra Petch",system-ui,sans-serif;--ui:"Chakra Petch",system-ui,sans-serif;--body:"Manrope",system-ui,sans-serif;color-scheme:dark}</style>
+<link rel="stylesheet" href="/static/sub.css">
+<title>Checkout · {{TITLE}}</title></head><body data-pid="{{PAYMENT_ID}}">
+<header class="top"><a class="brand" href="/">{{TITLE}}</a><a class="l" href="/#plans">Plans</a><a class="l" href="/account">My subscription</a></header>
+<main><div><h1>Checkout</h1><p class="lead">Pay with the link or QR code, then check the status. Your plan is applied only after the payment is confirmed by our server.</p></div>
+<div id="notice"></div><div id="body" class="box">Loading…</div></main>
+<div class="toast" id="toast" role="status"></div>
+<script src="/static/sub-common.js"></script><script src="/static/checkout.js"></script></body></html>
