@@ -11,7 +11,7 @@ main{max-width:1100px;margin:auto;padding:18px 16px 60px}.hide{display:none!impo
 .btn{border:0;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#0a0a0c;font:700 .88rem var(--ui);padding:10px 18px;border-radius:6px;min-height:40px}.btn:hover{filter:brightness(1.1)}
 .btn.g{background:none;color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}.btn.g:hover{box-shadow:inset 0 0 0 1px var(--accent)}.btn.r{background:var(--bad);color:#fff}.btn.w{background:var(--warn)}.btn.ok{background:var(--ok)}.btn:disabled{opacity:.5}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}.bar input{flex:1;min-width:200px}
-input[type=text],input[type=url],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px}textarea{min-height:240px;resize:vertical}
+input[type=text],input[type=url],input[type=password],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px}textarea{min-height:240px;resize:vertical}
 .stats{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font:500 .85rem var(--ui);margin-bottom:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
 .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.top h2{font:700 1.1rem var(--ui);margin-right:auto;word-break:break-word}
@@ -37,6 +37,8 @@ dialog{margin:auto;background:var(--panel);color:var(--text);border:1px solid va
 <div class="f"><label for="site_title">Website title</label><input type="text" id="site_title" maxlength="70"><small>Used for the browser tab and social previews.</small></div>
 <div class="f"><label for="site_description">Website description</label><textarea id="site_description" style="min-height:90px" maxlength="300"></textarea><small>Shown in search results and link previews.</small></div>
 <div class="f"><label for="discord_invite">Discord invite link</label><input type="url" id="discord_invite" placeholder="https://discord.gg/…"><small>Used by the hero button and Contact section. Leave empty to hide them.</small></div>
+<div class="f"><label for="discord_bot_token">Discord bot token</label><input type="password" id="discord_bot_token" maxlength="300" autocomplete="new-password" placeholder="Paste bot token to set or replace it"><small id="discordBotStatus">Not configured. The token is encrypted before it is stored and is never sent back to the browser.</small></div>
+<div class="f"><label for="discord_guild_id">Discord server ID (Guild ID)</label><input type="text" id="discord_guild_id" inputmode="numeric" maxlength="20" placeholder="123456789012345678"><small>The bot must already be in this server and have Create Instant Invite permission.</small></div>
 <div class="f"><label for="source_url">Source-code link</label><input type="url" id="source_url" placeholder="https://…"><small>Shown in the Panel section. Leave empty to hide it.</small></div>
 <div class="f"><label for="favicon_url">Favicon image URL</label><input type="url" id="favicon_url" placeholder="https://…/favicon.png"><small>Public HTTPS URL. Square PNG, 64×64 or larger.</small><img class="pv fav hide" id="pvFav" alt="Favicon preview"></div>
 <div class="f"><label for="og_image_url">Social preview image URL</label><input type="url" id="og_image_url" placeholder="https://…/banner.png"><small>Public HTTPS URL, 1200×630 PNG or JPG. Used by WhatsApp, Discord, X and others.</small><img class="pv hide" id="pvOg" alt="Social preview"></div>
@@ -97,12 +99,12 @@ function act(r,k){const A=ACTIONS[k];$('dT').textContent=A.title;$('dP').textCon
 async function load(){try{rows=await api('/api/admin/panels');render()}catch(e){if(e.message!=='auth')toast('Could not load panels',1)}}
 $('search').oninput=render;$('refresh').onclick=load;
 /* settings */
-const KEYS=['site_title','site_description','discord_invite','source_url','favicon_url','og_image_url','default_accent'];
+const KEYS=['site_title','site_description','discord_invite','discord_guild_id','source_url','favicon_url','og_image_url','default_accent'];
 function pv(){[['favicon_url','pvFav'],['og_image_url','pvOg']].forEach(([k,i])=>{const u=$(k).value,im=$(i);if(/^https:\/\//.test(u)){im.src=u;im.classList.remove('hide')}else im.classList.add('hide')});$('accentHex').textContent=$('default_accent').value}
-async function loadSettings(){try{const s=await api('/api/admin/settings');KEYS.forEach(k=>$(k).value=s[k]||(k==='default_accent'?'#ff3b3b':''));$('terms_text').value=s.terms||'';pv()}catch(e){if(e.message!=='auth')toast('Could not load settings',1)}}
+async function loadSettings(){try{const s=await api('/api/admin/settings');KEYS.forEach(k=>$(k).value=s[k]||(k==='default_accent'?'#ff3b3b':''));$('terms_text').value=s.terms||'';$('discord_bot_token').value='';$('discordBotStatus').textContent=s.discord_bot_token_configured?'Bot token saved securely. Enter a new token only to replace it.':'Not configured. The token is encrypted before it is stored and is never sent back to the browser.';pv()}catch(e){if(e.message!=='auth')toast('Could not load settings',1)}}
 ['favicon_url','og_image_url','default_accent'].forEach(k=>$(k).addEventListener('input',pv));
-async function save(body,msg){try{await api('/api/admin/settings','PUT',body);toast(msg)}catch(e){toast('Not saved: '+e.message.replace(/_/g,' '),1)}}
-$('siteForm').onsubmit=e=>{e.preventDefault();const b={};KEYS.forEach(k=>b[k]=$(k).value.trim());save(b,'Settings saved')};
+async function save(body,msg){try{await api('/api/admin/settings','PUT',body);toast(msg);return true}catch(e){toast('Not saved: '+e.message.replace(/_/g,' '),1);return false}}
+$('siteForm').onsubmit=e=>{e.preventDefault();const b={};KEYS.forEach(k=>b[k]=$(k).value.trim());const token=$('discord_bot_token').value.trim();if(token)b.discord_bot_token=token;save(b,'Settings saved').then(ok=>{if(ok&&token){$('discord_bot_token').value='';$('discordBotStatus').textContent='Bot token saved securely. Enter a new token only to replace it.'}})};
 $('termsForm').onsubmit=e=>{e.preventDefault();save({terms:$('terms_text').value},'Terms saved')};
 /* audit */
 async function loadAudit(){const L=$('logs');try{const d=await api('/api/admin/audit');L.textContent='';if(!d.length){L.append(el('div','empty','No audit events yet.'));return}

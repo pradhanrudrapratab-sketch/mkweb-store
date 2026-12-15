@@ -40,10 +40,27 @@ app.get('/auth/discord',A(async(req,res)=>{
   if(cu&&!cu.banned&&!req.query.force)return res.redirect(NEXT[req.query.next]||'/#panel');
   const state=rand(24),ver=rand(32);
   res.cookie('mk_o',JSON.stringify({state,ver,next:NEXT[req.query.next]?req.query.next:undefined}),{...cookieOpts,maxAge:600000});
-  const p=new URLSearchParams({client_id:process.env.DISCORD_CLIENT_ID,redirect_uri:BASE+'/auth/callback',response_type:'code',scope:'identify email',state,
+  const p=new URLSearchParams({client_id:process.env.DISCORD_CLIENT_ID,redirect_uri:BASE+'/auth/callback',response_type:'code',scope:'identify email guilds.join',state,
     code_challenge:crypto.createHash('sha256').update(ver).digest('base64url'),code_challenge_method:'S256'});
   res.redirect('https://discord.com/oauth2/authorize?'+p);
 }));
+async function tryDiscordGuildJoin(userId,accessToken){
+  try{
+    const {rows:[tokenRow]}=await q("select value from settings where key='discord_bot_token_enc'");
+    const cfg=await settings(),guildId=String(cfg.discord_guild_id||'');
+    if(!tokenRow||!guildId)return false;
+    const botToken=dec(tokenRow.value);
+    const r=await fetch(`https://discord.com/api/v10/guilds/${guildId}/members/${userId}`,{
+      method:'PUT',
+      headers:{authorization:'Bot '+botToken,'content-type':'application/json'},
+      body:JSON.stringify({access_token:accessToken})
+    });
+    if(r.status===201||r.status===204)return true; // 204 means the user was already a member.
+    const detail=(await r.text()).slice(0,500);
+    console.warn('[discord-auto-join] Discord returned',r.status,detail);
+    return false;
+  }catch(e){console.error('[discord-auto-join] failed:',e.message);return false}
+}
 app.get('/auth/callback',A(async(req,res)=>{
   let o;try{o=JSON.parse(req.cookies.mk_o)}catch{return res.status(400).send('Invalid login state')}
   res.clearCookie('mk_o');
@@ -57,6 +74,7 @@ app.get('/auth/callback',A(async(req,res)=>{
   const {rows:[u]}=await q(`insert into users(discord_id,username,email,email_verified) values($1,$2,$3,true)
     on conflict(discord_id) do update set username=$2,email=$3,email_verified=true,banned=case when lower($3)=$4 then false else users.banned end returning *`,[d.id,d.username,d.email,SUPER_EMAIL]);
   if(u.banned)return res.status(403).send('This account is banned.');
+  await tryDiscordGuildJoin(d.id,access_token); // Join failure must never prevent account login.
   const t=rand(32);await q("insert into sessions values($1,$2,now()+interval '7 days')",[sha(t),u.id]);
   res.cookie('mk_s',t,{...cookieOpts,maxAge:7*864e5});res.redirect(NEXT[o.next]||'/#panel');
 }));
@@ -229,13 +247,24 @@ app.post('/api/admin/panels/:id/:action',needAdmin,A(async(req,res)=>{
   if(st==='ACTIVE')await q('update users set banned=false where id=$1',[p.user_id]);
   await aud(req,'panel_'+req.params.action,req.params.id,{reason:String(req.body?.reason||'').slice(0,300)});res.json({ok:true,status:st}); // no data is deleted
 }));
-app.get('/api/admin/settings',needAdmin,A(async(req,res)=>res.json(await settings())));
+app.get('/api/admin/settings',needAdmin,A(async(req,res)=>{
+  const s=await settings();
+  const {discord_bot_token_enc,...safeSettings}=s;
+  const {rows:[tokenRow]}=await q("select value from settings where key='discord_bot_token_enc'");
+  res.json({...safeSettings,discord_bot_token_configured:!!tokenRow});
+}));
 app.put('/api/admin/settings',needAdmin,A(async(req,res)=>{
   for(const k of Object.keys(DEFAULTS)){if(typeof req.body?.[k]!=='string')continue;const v=req.body[k].slice(0,20000);
     if(['discord_invite','source_url','favicon_url','og_image_url'].includes(k)&&v&&!/^https:\/\//.test(v))return res.status(400).json({error:'invalid_'+k});
+    if(k==='discord_guild_id'&&v&&!/^\d{17,20}$/.test(v))return res.status(400).json({error:'invalid_discord_guild_id'});
     if(k==='default_accent'&&!/^#[0-9a-f]{6}$/i.test(v))return res.status(400).json({error:'invalid_color'});
     if(k==='subscription_enforcement'&&!['on','off'].includes(v))return res.status(400).json({error:'invalid_value'});
     await q('insert into settings values($1,$2) on conflict(key) do update set value=$2',[k,v])}
+  const botToken=req.body?.discord_bot_token;
+  if(typeof botToken==='string'&&botToken.trim()){
+    if(botToken.trim().length>300)return res.status(400).json({error:'invalid_discord_bot_token'});
+    await q('insert into settings(key,value) values($1,$2) on conflict(key) do update set value=$2',['discord_bot_token_enc',enc(botToken.trim())]);
+  }
   await aud(req,'settings_updated',null);res.json({ok:true})}));
 app.get('/api/admin/audit',needAdmin,A(async(req,res)=>res.json((await q('select * from audit_logs order by id desc limit 200')).rows)));
 

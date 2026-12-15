@@ -30,7 +30,7 @@ export function enc(t){const iv=crypto.randomBytes(12),c=crypto.createCipheriv('
 export function dec(b){const x=Buffer.from(b,'base64'),d=crypto.createDecipheriv('aes-256-gcm',KEY,x.subarray(0,12));d.setAuthTag(x.subarray(12,28));return Buffer.concat([d.update(x.subarray(28)),d.final()]).toString('utf8')}
 export const audit=(actor,action,panel_id,detail={})=>q('insert into audit_logs(actor,action,panel_id,detail) values($1,$2,$3,$4)',[actor,action,panel_id,detail]);
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export const DEFAULTS={discord_invite:'',source_url:'',terms:'Terms and Conditions have not been published yet.',site_title:'MrKrishna Webstore',site_description:'Create your own digital webstore with a built-in payment gateway.',favicon_url:'',og_image_url:'',default_accent:'#ff3b3b',subscription_enforcement:'on'};
+export const DEFAULTS={discord_invite:'',discord_guild_id:'',source_url:'',terms:'Terms and Conditions have not been published yet.',site_title:'MrKrishna Webstore',site_description:'Create your own digital webstore with a built-in payment gateway.',favicon_url:'',og_image_url:'',default_accent:'#ff3b3b',subscription_enforcement:'on'};
 export async function settings(){const {rows}=await q('select * from settings');return {...DEFAULTS,...Object.fromEntries(rows.map(r=>[r.key,r.value]))}}
 // Integer-paise helpers live in pure.js (unit-tested); re-exported so existing imports keep working.
 export {toPaise,fmt};
